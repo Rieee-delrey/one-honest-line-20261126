@@ -39,6 +39,14 @@ def main():
                          % (len(data), len(back)))
     if len(back.decode("utf-8")) != chars:
         raise SystemExit("read-back char count changed")
+    # Second opinion, independent of the read-back above: the file on disk
+    # must be exactly the bytes we wrote, and the line must hold no break.
+    if os.path.getsize(path) != len(data):
+        raise SystemExit("entry.txt size changed on disk")
+    if any(c in text for c in "\r\n"):
+        raise SystemExit("entry must be one line, no line breaks")
+    if sum(1 for _ in text) != chars:
+        raise SystemExit("char recount changed")
     print("entry.txt: %d chars, %d bytes sha256 %s"
           % (chars, len(back), hashlib.sha256(back).hexdigest()))
 
